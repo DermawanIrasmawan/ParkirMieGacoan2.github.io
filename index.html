@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Parkir Mie Gacoan 3D — Versi 2</title>
+<title>Parkir Mie Gacoan 3D — Versi 3</title>
 <style>
 :root{--gold:#ffc247;--panel:#101a26ed;--line:#ffffff26}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#17212a;color:#fff;font-family:system-ui,-apple-system,Segoe UI,Arial}
-#game{position:fixed;inset:0}canvas{display:block}
+#game{position:fixed;inset:0}canvas{display:block;touch-action:none}
 #top{position:fixed;top:10px;left:10px;right:10px;display:flex;gap:7px;align-items:stretch;justify-content:space-between;pointer-events:none;flex-wrap:wrap}
 .stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:7px 11px;min-width:90px;box-shadow:0 5px 20px #0004;font-size:11px;color:#cbd7e2}
 .stat strong{display:block;color:var(--gold);font-size:16px;white-space:nowrap}
@@ -18,9 +18,10 @@
 .shopbtn{background:#24364a;border:1px solid #ffffff20;color:#fff;border-radius:8px;padding:7px 6px;text-align:left;font-size:11px}
 .shopbtn:disabled{opacity:.4}
 #interact{position:fixed;right:18px;bottom:25px;background:var(--gold);color:#261900;border:0;border-radius:15px;padding:16px 20px;font-weight:900;font-size:14px;box-shadow:0 5px 0 #b87916;touch-action:manipulation}
-#controls{position:fixed;left:14px;bottom:18px;display:grid;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(2,44px);gap:4px}
-.ctrl{background:#152638d9;color:#fff;border:1px solid #ffffff55;border-radius:11px;font-size:18px;touch-action:none}
-#forward{grid-column:2}#left{grid-column:1;grid-row:2}#back{grid-column:2;grid-row:2}#right{grid-column:3;grid-row:2}
+#joystick{position:fixed;left:20px;bottom:22px;width:142px;height:142px;border-radius:50%;background:#152638a8;border:2px solid #ffffff66;box-shadow:0 5px 24px #0006;touch-action:none;z-index:2;display:none;user-select:none}
+#stick{position:absolute;left:50%;top:50%;width:58px;height:58px;transform:translate(-50%,-50%);border-radius:50%;background:linear-gradient(145deg,#fff2c9,#ffc247);border:2px solid #fff9;box-shadow:0 4px 12px #0008;pointer-events:none}
+#joystick:after{content:'GERAK';position:absolute;left:0;right:0;bottom:9px;text-align:center;color:#fff;font-size:9px;font-weight:800;letter-spacing:1px;text-shadow:0 1px 4px #000}
+#cameraHint{position:fixed;right:16px;bottom:30px;padding:8px 11px;border-radius:10px;background:#101a26a8;color:#fff;font-size:10px;pointer-events:none;z-index:1}
 #look{position:fixed;left:180px;bottom:20px;color:#dce7f1;background:#101a26a8;padding:8px 10px;border-radius:9px;font-size:10px;pointer-events:none}
 #toast{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:#101a26f2;border:1px solid #ffffff3d;padding:12px 18px;border-radius:12px;font-weight:750;text-align:center;opacity:0;transition:opacity .18s;pointer-events:none;max-width:85vw}
 #modal{position:fixed;inset:0;background:#07111de8;display:flex;align-items:center;justify-content:center;padding:18px;z-index:5}
@@ -30,7 +31,8 @@
 .note{font-size:10px!important;color:#9fb2c5!important}
 #dayend{position:fixed;inset:0;z-index:4;display:none;align-items:center;justify-content:center;background:#06101bd9;padding:18px}
 #dayend .card{text-align:center}
-@media(max-width:650px){#rightpanel{top:auto;bottom:105px;right:9px;width:145px;padding:7px}#rightpanel .shopbtn{font-size:10px;padding:6px}#task{top:88px}#look{display:none}.stat{min-width:78px;padding:6px 8px}.stat strong{font-size:14px}}
+@media(max-width:650px){#joystick{display:block}#rightpanel{top:auto;bottom:105px;right:9px;width:145px;padding:7px}#rightpanel .shopbtn{font-size:10px;padding:6px}#task{top:88px}#look{display:none}.stat{min-width:78px;padding:6px 8px}.stat strong{font-size:14px}#cameraHint{display:block}}
+@media(min-width:651px){#cameraHint{display:none}}
 </style>
 </head>
 <body>
@@ -49,16 +51,15 @@
  <button class="shopbtn" id="rate">📈 Naikkan tarif<br><b>Rp 20.000</b></button>
  <div style="font-size:10px;color:#aebdca" id="bizinfo">Slot: 4 • Pegawai: 0<br>Tarif motor Rp2.000</div>
 </div>
-<div id="controls">
- <button class="ctrl" id="forward">▲</button><button class="ctrl" id="left">◀</button><button class="ctrl" id="back">▼</button><button class="ctrl" id="right">▶</button>
-</div>
+<div id="joystick" aria-label="Joystick gerak"><div id="stick"></div></div>
+<div id="cameraHint">GESER AREA KANAN UNTUK KAMERA</div>
 <div id="look">PC: WASD bergerak • Mouse melihat • E interaksi • klik layar untuk mengunci mouse</div>
 <button id="interact">LAYANI</button>
 <div id="toast"></div>
 <div id="modal"><div class="card">
  <div style="font-size:44px">🅿️</div><h1>PARKIR MIE GACOAN 3D</h1>
- <p><b>Versi 2 — First Person Business Simulator</b><br>Mulai shift sebagai juru parkir. Arahkan kendaraan, tagih uang parkir, lalu kembangkan usaha dengan membeli slot, merekrut pegawai, dan menaikkan tarif.</p>
- <p>Di komputer: WASD + mouse + E. Di HP: tombol arah + tombol LAYANI.</p>
+ <p><b>Versi 3 — Analog & Free Look Simulator</b><br>Mulai shift sebagai juru parkir. Arahkan kendaraan, tagih uang parkir, lalu kembangkan usaha dengan membeli slot, merekrut pegawai, dan menaikkan tarif.</p>
+ <p>Di komputer: WASD + mouse + E. Di HP: joystick kiri untuk bergerak, geser area kanan untuk memutar kamera, dan tombol LAYANI untuk interaksi.</p>
  <button class="primary" id="start">MULAI SHIFT</button>
  <p class="note">Game berjalan di browser dan memuat Three.js dari CDN, jadi perlu koneksi internet.</p>
  </div></div>
@@ -95,14 +96,42 @@ function tree(x,z){cyl(.22,1.4,x,.7,z,0x72513b);let crown=mesh(new THREE.ConeGeo
 tree(-15,-1);tree(14,-3);tree(-15,13);tree(15,14);
 // First-person player orientation
 let yaw=0,pitch=0;const player={x:8,z:8};camera.position.set(player.x,1.68,player.z);
-const keys={};let started=false,lock=false;
+const keys={};let started=false,lock=false;let joyX=0,joyY=0,joyPointer=null;
 function setLook(dx,dy){yaw-=dx*.0025;pitch=Math.max(-.65,Math.min(.55,pitch-dy*.002));}
 renderer.domElement.addEventListener('click',()=>{if(started&&innerWidth>700&&renderer.domElement.requestPointerLock)renderer.domElement.requestPointerLock()});
 document.addEventListener('pointerlockchange',()=>lock=document.pointerLockElement===renderer.domElement);
 document.addEventListener('mousemove',e=>{if(lock)setLook(e.movementX,e.movementY)});
-let touchLook=null;renderer.domElement.addEventListener('pointerdown',e=>{if(innerWidth<=700&&e.clientX>innerWidth*.48)touchLook={x:e.clientX,y:e.clientY,id:e.pointerId}});
-renderer.domElement.addEventListener('pointermove',e=>{if(touchLook&&touchLook.id===e.pointerId){setLook((e.clientX-touchLook.x)*1.7,(e.clientY-touchLook.y)*1.7);touchLook.x=e.clientX;touchLook.y=e.clientY}});
-renderer.domElement.addEventListener('pointerup',()=>touchLook=null);
+let touchLook=null;
+renderer.domElement.addEventListener('pointerdown',e=>{
+ if(innerWidth<=700&&started&&e.clientX>innerWidth*.45){
+  touchLook={x:e.clientX,y:e.clientY,id:e.pointerId};
+  try{renderer.domElement.setPointerCapture(e.pointerId)}catch(_){}
+  e.preventDefault();
+ }
+});
+renderer.domElement.addEventListener('pointermove',e=>{
+ if(touchLook&&touchLook.id===e.pointerId){
+  const dx=e.clientX-touchLook.x,dy=e.clientY-touchLook.y;
+  setLook(dx*.0038,dy*.0032);touchLook.x=e.clientX;touchLook.y=e.clientY;
+  e.preventDefault();
+ }
+});
+function endCameraTouch(e){if(touchLook&&(!e||touchLook.id===e.pointerId))touchLook=null}
+renderer.domElement.addEventListener('pointerup',endCameraTouch);
+renderer.domElement.addEventListener('pointercancel',endCameraTouch);
+renderer.domElement.addEventListener('lostpointercapture',endCameraTouch);
+// Analog joystick: pointer capture keeps input active even if the thumb drifts outside the base.
+const joystick=$('joystick'),stick=$('stick');
+function updateJoystick(e){
+ const r=joystick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+ const max=r.width*.34,dx=e.clientX-cx,dy=e.clientY-cy,len=Math.hypot(dx,dy),scale=len>max?max/len:1;
+ joyX=dx*scale/max;joyY=dy*scale/max;
+ stick.style.left=`${50+joyX*34}%`;stick.style.top=`${50+joyY*34}%`;
+}
+function resetJoystick(){joyPointer=null;joyX=0;joyY=0;stick.style.left='50%';stick.style.top='50%'}
+joystick.addEventListener('pointerdown',e=>{if(!started)return;e.preventDefault();joyPointer=e.pointerId;try{joystick.setPointerCapture(e.pointerId)}catch(_){}updateJoystick(e)});
+joystick.addEventListener('pointermove',e=>{if(joyPointer===e.pointerId){e.preventDefault();updateJoystick(e)}});
+['pointerup','pointercancel','lostpointercapture'].forEach(ev=>joystick.addEventListener(ev,resetJoystick));
 // vehicle model
 function vehicle(type){const g=new THREE.Group();const car=type==='mobil';cube(car?1.65:.65,car?.62:.48,car?2.8:1.6,0,car?.65:.62,0,car?0xc84a42:0x286fba,g);
  if(car){cube(1.35,.55,1.25,0,1.18,-.1,0x9dc6d4,g)}else{cube(.42,.16,.7,0,1,-.1,0x242424,g);cyl(.09,.7,0,1.05,-.58,0x222222,g)}
@@ -141,13 +170,14 @@ $('rate').onclick=()=>{if(money>=20000){money-=20000;tariff+=500;toast('Tarif pa
 $('start').onclick=()=>{$('modal').style.display='none';started=true;dayStartMoney=money;spawn()};
 $('nextday').onclick=()=>{$('dayend').style.display='none';day++;served=0;rep=Math.min(100,rep+3);dayStartMoney=money;shiftTimer=0;hud();setTask('<b>HARI '+day+'</b><br>Shift baru dimulai. Layani pelanggan dan kembangkan bisnis parkirmu.');spawn()};
 addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==='e')interact()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
-const movement={forward:[0,-1],back:[0,1],left:[-1,0],right:[1,0]};
-Object.keys(movement).forEach(k=>{let el=$(k);el.addEventListener('pointerdown',e=>{e.preventDefault();keys['touch'+k]=true});['pointerup','pointerleave','pointercancel'].forEach(ev=>el.addEventListener(ev,()=>keys['touch'+k]=false))});
 let prev=performance.now();
 function animate(now){requestAnimationFrame(animate);let dt=Math.min((now-prev)/1000,.04);prev=now;
  if(started){
-  let f=(keys.w||keys.arrowup||keys.touchforward?1:0)-(keys.s||keys.arrowdown||keys.touchback?1:0);
-  let side=(keys.d||keys.touchright?1:0)-(keys.a||keys.touchleft?1:0);
+  let f=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0);
+  let side=(keys.d?1:0)-(keys.a?1:0);
+  if(innerWidth<=700){f=-joyY;side=joyX;}
+  const inputLen=Math.hypot(f,side);if(inputLen>1){f/=inputLen;side/=inputLen;}
+  if(Math.abs(f)<.08)f=0;if(Math.abs(side)<.08)side=0;
   let speed=5.2*dt;player.x+=(-Math.sin(yaw)*f+Math.cos(yaw)*side)*speed;player.z+=(-Math.cos(yaw)*f-Math.sin(yaw)*side)*speed;
   player.x=THREE.MathUtils.clamp(player.x,-17,17);player.z=THREE.MathUtils.clamp(player.z,-1,17);
   camera.position.set(player.x,1.68,player.z);camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch;
