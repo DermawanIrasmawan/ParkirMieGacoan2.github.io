@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Parkir Mie Gacoan 3D — Versi 2</title>
+<style>
+:root{--gold:#ffc247;--panel:#101a26ed;--line:#ffffff26}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#17212a;color:#fff;font-family:system-ui,-apple-system,Segoe UI,Arial}
+#game{position:fixed;inset:0}canvas{display:block}
+#top{position:fixed;top:10px;left:10px;right:10px;display:flex;gap:7px;align-items:stretch;justify-content:space-between;pointer-events:none;flex-wrap:wrap}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:7px 11px;min-width:90px;box-shadow:0 5px 20px #0004;font-size:11px;color:#cbd7e2}
+.stat strong{display:block;color:var(--gold);font-size:16px;white-space:nowrap}
+#task{position:fixed;top:88px;left:10px;width:min(260px,64vw);padding:10px 12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;font-size:12px;line-height:1.45;pointer-events:none}
+#task b{color:var(--gold)}
+#rightpanel{position:fixed;top:88px;right:10px;width:178px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:9px;display:grid;gap:6px}
+#rightpanel h3{font-size:12px;margin:0 0 2px;color:var(--gold)}
+.shopbtn{background:#24364a;border:1px solid #ffffff20;color:#fff;border-radius:8px;padding:7px 6px;text-align:left;font-size:11px}
+.shopbtn:disabled{opacity:.4}
+#interact{position:fixed;right:18px;bottom:25px;background:var(--gold);color:#261900;border:0;border-radius:15px;padding:16px 20px;font-weight:900;font-size:14px;box-shadow:0 5px 0 #b87916;touch-action:manipulation}
+#controls{position:fixed;left:14px;bottom:18px;display:grid;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(2,44px);gap:4px}
+.ctrl{background:#152638d9;color:#fff;border:1px solid #ffffff55;border-radius:11px;font-size:18px;touch-action:none}
+#forward{grid-column:2}#left{grid-column:1;grid-row:2}#back{grid-column:2;grid-row:2}#right{grid-column:3;grid-row:2}
+#look{position:fixed;left:180px;bottom:20px;color:#dce7f1;background:#101a26a8;padding:8px 10px;border-radius:9px;font-size:10px;pointer-events:none}
+#toast{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:#101a26f2;border:1px solid #ffffff3d;padding:12px 18px;border-radius:12px;font-weight:750;text-align:center;opacity:0;transition:opacity .18s;pointer-events:none;max-width:85vw}
+#modal{position:fixed;inset:0;background:#07111de8;display:flex;align-items:center;justify-content:center;padding:18px;z-index:5}
+.card{width:min(460px,100%);background:#172738;border:1px solid #ffffff2c;border-radius:22px;padding:24px;box-shadow:0 20px 80px #0009}
+.card h1{margin:0;color:var(--gold);font-size:26px}.card p{color:#d4dfeb;font-size:13px;line-height:1.55}
+.primary{width:100%;border:0;border-radius:12px;background:var(--gold);color:#261900;font-weight:900;font-size:15px;padding:13px}
+.note{font-size:10px!important;color:#9fb2c5!important}
+#dayend{position:fixed;inset:0;z-index:4;display:none;align-items:center;justify-content:center;background:#06101bd9;padding:18px}
+#dayend .card{text-align:center}
+@media(max-width:650px){#rightpanel{top:auto;bottom:105px;right:9px;width:145px;padding:7px}#rightpanel .shopbtn{font-size:10px;padding:6px}#task{top:88px}#look{display:none}.stat{min-width:78px;padding:6px 8px}.stat strong{font-size:14px}}
+</style>
+</head>
+<body>
+<div id="game"></div>
+<div id="top">
+ <div class="stat">💵 KAS <strong id="cash">Rp 20.000</strong></div>
+ <div class="stat">🛵 HARI INI <strong id="served">0 kendaraan</strong></div>
+ <div class="stat">⭐ REPUTASI <strong id="rep">100%</strong></div>
+ <div class="stat">📅 HARI <strong id="day">1</strong></div>
+</div>
+<div id="task"><b>SHIFT DIMULAI</b><br>Datangi kendaraan pelanggan, tekan <b>LAYANI</b> untuk mengarahkannya ke slot. Setelah parkir, dekati lagi dan tagih pembayaran.</div>
+<div id="rightpanel">
+ <h3>🏪 MANAJEMEN USAHA</h3>
+ <button class="shopbtn" id="upgrade">🅿️ Tambah slot (+2)<br><b>Rp 30.000</b></button>
+ <button class="shopbtn" id="hire">👷 Rekrut pegawai<br><b>Rp 50.000</b></button>
+ <button class="shopbtn" id="rate">📈 Naikkan tarif<br><b>Rp 20.000</b></button>
+ <div style="font-size:10px;color:#aebdca" id="bizinfo">Slot: 4 • Pegawai: 0<br>Tarif motor Rp2.000</div>
+</div>
+<div id="controls">
+ <button class="ctrl" id="forward">▲</button><button class="ctrl" id="left">◀</button><button class="ctrl" id="back">▼</button><button class="ctrl" id="right">▶</button>
+</div>
+<div id="look">PC: WASD bergerak • Mouse melihat • E interaksi • klik layar untuk mengunci mouse</div>
+<button id="interact">LAYANI</button>
+<div id="toast"></div>
+<div id="modal"><div class="card">
+ <div style="font-size:44px">🅿️</div><h1>PARKIR MIE GACOAN 3D</h1>
+ <p><b>Versi 2 — First Person Business Simulator</b><br>Mulai shift sebagai juru parkir. Arahkan kendaraan, tagih uang parkir, lalu kembangkan usaha dengan membeli slot, merekrut pegawai, dan menaikkan tarif.</p>
+ <p>Di komputer: WASD + mouse + E. Di HP: tombol arah + tombol LAYANI.</p>
+ <button class="primary" id="start">MULAI SHIFT</button>
+ <p class="note">Game berjalan di browser dan memuat Three.js dari CDN, jadi perlu koneksi internet.</p>
+ </div></div>
+<div id="dayend"><div class="card"><h1>SHIFT SELESAI!</h1><p id="summary"></p><button class="primary" id="nextday">MULAI HARI BERIKUTNYA</button></div></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+const mount=document.querySelector('#game');
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bb6c8);scene.fog=new THREE.Fog(0x9bb6c8,30,75);
+const camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.08,100);camera.position.set(0,1.68,9);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;mount.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xffffff,0x65715d,1.7));
+const sun=new THREE.DirectionalLight(0xfff1d6,2.2);sun.position.set(-10,18,9);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
+const mat=c=>new THREE.MeshStandardMaterial({color:c,roughness:.85});
+function mesh(geo,color,x,y,z,parent=scene){const m=new THREE.Mesh(geo,mat(color));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
+function cube(w,h,d,x,y,z,c,parent=scene){return mesh(new THREE.BoxGeometry(w,h,d),c,x,y,z,parent)}
+function cyl(r,h,x,y,z,c,parent=scene){return mesh(new THREE.CylinderGeometry(r,r,h,16),c,x,y,z,parent)}
+// Ground, street, restaurant
+cube(48,.15,40,0,-.12,0,0x657b59);
+cube(48,.08,9,0,-.015,10,0x343b42);
+for(let x=-22;x<24;x+=5)cube(2,.025,.15,x,.04,10,0xf0dfaa);
+cube(16,5.8,5,0,2.9,-15,0xd7d0c3);cube(16,.4,.3,0,5.1,-12.35,0xb72d32);
+cube(9,1.5,.25,0,5.45,-12.15,0x8d1f27);
+const signCanvas=document.createElement('canvas');signCanvas.width=512;signCanvas.height=128;const cx=signCanvas.getContext('2d');cx.fillStyle='#a91f29';cx.fillRect(0,0,512,128);cx.fillStyle='#fff';cx.font='bold 58px Arial';cx.textAlign='center';cx.fillText('MIE GACOAN',256,82);
+const signTex=new THREE.CanvasTexture(signCanvas);const sign=new THREE.Mesh(new THREE.PlaneGeometry(8.7,1.7),new THREE.MeshBasicMaterial({map:signTex}));sign.position.set(0,5.5,-12.0);scene.add(sign);
+cube(3.2,2.7,.2,0,1.35,-12.35,0x354d5c);cube(2.2,2,.08,0,1.4,-12.2,0x88b8c9);
+// parking lines and slots
+let slots=[[-7,1],[-3,1],[1,1],[5,1]];
+function drawSlot(x,z){cube(2.8,.035,.07,x,.04,z-1.3,0xf5e7b8);cube(.07,.035,2.6,x-1.4,.04,z,0xf5e7b8);cube(.07,.035,2.6,x+1.4,.04,z,0xf5e7b8)}
+slots.forEach(s=>drawSlot(...s));
+for(let i=0;i<4;i++){cyl(.13,.8,-12+i*8,.4,-6,0x795f42);cyl(1.2,.16,-12+i*8,.95,-6,0x367444)}
+// low poly trees
+function tree(x,z){cyl(.22,1.4,x,.7,z,0x72513b);let crown=mesh(new THREE.ConeGeometry(1.2,2.5,7),0x39734a,x,2.4,z);crown.castShadow=true}
+tree(-15,-1);tree(14,-3);tree(-15,13);tree(15,14);
+// First-person player orientation
+let yaw=0,pitch=0;const player={x:8,z:8};camera.position.set(player.x,1.68,player.z);
+const keys={};let started=false,lock=false;
+function setLook(dx,dy){yaw-=dx*.0025;pitch=Math.max(-.65,Math.min(.55,pitch-dy*.002));}
+renderer.domElement.addEventListener('click',()=>{if(started&&innerWidth>700&&renderer.domElement.requestPointerLock)renderer.domElement.requestPointerLock()});
+document.addEventListener('pointerlockchange',()=>lock=document.pointerLockElement===renderer.domElement);
+document.addEventListener('mousemove',e=>{if(lock)setLook(e.movementX,e.movementY)});
+let touchLook=null;renderer.domElement.addEventListener('pointerdown',e=>{if(innerWidth<=700&&e.clientX>innerWidth*.48)touchLook={x:e.clientX,y:e.clientY,id:e.pointerId}});
+renderer.domElement.addEventListener('pointermove',e=>{if(touchLook&&touchLook.id===e.pointerId){setLook((e.clientX-touchLook.x)*1.7,(e.clientY-touchLook.y)*1.7);touchLook.x=e.clientX;touchLook.y=e.clientY}});
+renderer.domElement.addEventListener('pointerup',()=>touchLook=null);
+// vehicle model
+function vehicle(type){const g=new THREE.Group();const car=type==='mobil';cube(car?1.65:.65,car?.62:.48,car?2.8:1.6,0,car?.65:.62,0,car?0xc84a42:0x286fba,g);
+ if(car){cube(1.35,.55,1.25,0,1.18,-.1,0x9dc6d4,g)}else{cube(.42,.16,.7,0,1,-.1,0x242424,g);cyl(.09,.7,0,1.05,-.58,0x222222,g)}
+ for(const s of [-1,1]){let w=mesh(new THREE.CylinderGeometry(car?.31:.25,car?.31:.25,.15,12),0x16191d,s*(car?.83:.37),.33,car?.78:.65,g);w.rotation.z=Math.PI/2;if(car){let w2=w.clone();w2.position.z=-.78;g.add(w2)}}
+ if(!car){let w=mesh(new THREE.CylinderGeometry(.24,.24,.13,12),0x17191c,0,.28,-.72,g);w.rotation.x=Math.PI/2}
+ scene.add(g);return g;
+}
+let customers=[],active=null,slotsOccupied=0,slotCount=4,money=20000,served=0,rep=100,day=1,tariff=2000,employees=0,dayStartMoney=money,shiftTimer=0;
+const $=id=>document.getElementById(id);
+function moneyText(n){return 'Rp '+Math.round(n).toLocaleString('id-ID')}
+function hud(){$('cash').textContent=moneyText(money);$('served').textContent=served+' kendaraan';$('rep').textContent=rep+'%';$('day').textContent=day;$('bizinfo').innerHTML=`Slot: ${slotCount} • Pegawai: ${employees}<br>Tarif motor ${moneyText(tariff)}`;$('upgrade').disabled=money<30000;$('hire').disabled=money<50000;$('rate').disabled=money<20000}
+function toast(t){$('toast').textContent=t;$('toast').style.opacity=1;clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').style.opacity=0,1900)}
+function setTask(t){$('task').innerHTML=t}
+function spawn(){if(!started||active||slotsOccupied>=slotCount)return;let type=Math.random()<.82?'motor':'mobil';let g=vehicle(type);g.position.set(-10,0,10);g.rotation.y=Math.PI/2;active={g,type,state:'arriving',slot:null,progress:0};setTask('<b>PELANGGAN DATANG</b><br>Datangi kendaraan yang masuk. Tekan <b>LAYANI</b> saat dekat untuk mengarahkan ke tempat parkir.');}
+function nearestDistance(obj){return Math.hypot(camera.position.x-obj.position.x,camera.position.z-obj.position.z)}
+function interact(){
+ if(!started)return;
+ if(active&&active.state==='arriving'){
+  if(nearestDistance(active.g)>5){toast('Dekati kendaraan pelanggan!');return}
+  if(slotsOccupied>=slotCount){toast('Parkiran penuh! Upgrade slot terlebih dahulu.');rep=Math.max(0,rep-5);hud();return}
+  active.slot=slotsOccupied;slotsOccupied++;active.state='parking';active.progress=0;
+  setTask('<b>ARAHKAN KENDARAAN</b><br>Kendaraan sedang masuk ke slot parkir. Tunggu sampai selesai, lalu dekati kendaraan untuk menerima pembayaran.');
+  toast('Kendaraan diarahkan ke slot parkir!');
+ }else if(active&&active.state==='parked'){
+  if(nearestDistance(active.g)>5){toast('Dekati kendaraan untuk menerima pembayaran!');return}
+  let fee=active.type==='motor'?tariff:tariff*2.5;money+=fee;served++;active.state='leaving';active.progress=0;
+  setTask('<b>PELANGGAN SELESAI</b><br>Pembayaran diterima. Tunggu pelanggan keluar, lalu layani kendaraan berikutnya.');
+  toast('Pembayaran diterima: '+moneyText(fee));hud();
+ }else if(!active){toast('Belum ada pelanggan. Tunggu kendaraan datang.')}
+ else toast('Tunggu kendaraan selesai parkir.');
+}
+$('interact').onclick=interact;
+$('upgrade').onclick=()=>{if(money>=30000){money-=30000;slotCount+=2;let start=slots.length;for(let i=0;i<2;i++){let s=[-7+(start+i)*4,5];slots.push(s);drawSlot(...s)}toast('Area parkir diperluas! +2 slot');hud()}};
+$('hire').onclick=()=>{if(money>=50000){money-=50000;employees++;toast('Pegawai berhasil direkrut! Pendapatan bonus aktif.');hud()}};
+$('rate').onclick=()=>{if(money>=20000){money-=20000;tariff+=500;toast('Tarif parkir naik Rp500!');hud()}};
+$('start').onclick=()=>{$('modal').style.display='none';started=true;dayStartMoney=money;spawn()};
+$('nextday').onclick=()=>{$('dayend').style.display='none';day++;served=0;rep=Math.min(100,rep+3);dayStartMoney=money;shiftTimer=0;hud();setTask('<b>HARI '+day+'</b><br>Shift baru dimulai. Layani pelanggan dan kembangkan bisnis parkirmu.');spawn()};
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==='e')interact()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+const movement={forward:[0,-1],back:[0,1],left:[-1,0],right:[1,0]};
+Object.keys(movement).forEach(k=>{let el=$(k);el.addEventListener('pointerdown',e=>{e.preventDefault();keys['touch'+k]=true});['pointerup','pointerleave','pointercancel'].forEach(ev=>el.addEventListener(ev,()=>keys['touch'+k]=false))});
+let prev=performance.now();
+function animate(now){requestAnimationFrame(animate);let dt=Math.min((now-prev)/1000,.04);prev=now;
+ if(started){
+  let f=(keys.w||keys.arrowup||keys.touchforward?1:0)-(keys.s||keys.arrowdown||keys.touchback?1:0);
+  let side=(keys.d||keys.touchright?1:0)-(keys.a||keys.touchleft?1:0);
+  let speed=5.2*dt;player.x+=(-Math.sin(yaw)*f+Math.cos(yaw)*side)*speed;player.z+=(-Math.cos(yaw)*f-Math.sin(yaw)*side)*speed;
+  player.x=THREE.MathUtils.clamp(player.x,-17,17);player.z=THREE.MathUtils.clamp(player.z,-1,17);
+  camera.position.set(player.x,1.68,player.z);camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch;
+  if(active){
+   if(active.state==='arriving'){active.g.position.x=Math.min(-3,active.g.position.x+dt*1.6);active.g.position.z=10;}
+   if(active.state==='parking'){active.progress+=dt*.42;let s=slots[active.slot%slots.length];let t=Math.min(1,active.progress);active.g.position.lerpVectors(new THREE.Vector3(-3,0,10),new THREE.Vector3(s[0],0,s[1]),t);if(t>=1){active.state='parked';setTask('<b>KENDARAAN TERPARKIR</b><br>Dekati kendaraan lalu tekan <b>LAYANI</b> untuk menerima uang parkir.');toast('Parkir selesai! Tagih pembayaran pelanggan.');}}
+   if(active.state==='leaving'){active.progress+=dt*.5;active.g.position.z+=dt*4;if(active.progress>1.8){scene.remove(active.g);active=null;slotsOccupied=Math.max(0,slotsOccupied-1);setTimeout(spawn,1200)}}
+  }
+  shiftTimer+=dt;if(shiftTimer>150){shiftTimer=0;$('summary').textContent=`Hari ${day} selesai. Kendaraan terlayani: ${served}. Uang saat ini: ${moneyText(money)}. Reputasi: ${rep}%.`; $('dayend').style.display='flex'}
+  if(employees>0&&Math.random()<dt*.08){money+=employees*100;hud()}
+ }
+ renderer.render(scene,camera);
+}
+requestAnimationFrame(animate);
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+hud();
+</script>
+</body></html>
